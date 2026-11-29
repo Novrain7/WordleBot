@@ -1,2 +1,3 @@
 .venv
 /assets/*.plk
+__pycache__
