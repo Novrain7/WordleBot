@@ -2,6 +2,7 @@ import os
 import sys
 import argparse
 
+import string
 from collections import defaultdict
 import numpy as np
 import pickle
@@ -13,6 +14,7 @@ DIR_PATH = './assets/'
 answer_list = None
 guess_list = None
 letter_freq = None
+past_guesses = None
 
 def load_pickle():
     path = os.path.join(DIR_PATH, 'wordle-data.plk')
@@ -27,6 +29,26 @@ def load_pickle():
         letter_freq = data['letter_freq']
 
     #for word in answer_list: print(word)
+
+
+def choose_word():
+    """
+    Analyzes the letter frequency data and calculates the most information
+    removing guess
+    """
+    pass
+
+def check_guess():
+    """
+    Handles guess checking, returns a tuple of letters 
+    """
+    pass
+
+def filter_words(guess_info):
+    """
+    
+    """
+    pass
 
 if __name__ == '__main__':
     load_pickle()
