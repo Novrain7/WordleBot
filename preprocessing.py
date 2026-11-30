@@ -2,7 +2,7 @@ import os
 import sys
 import argparse
 
-from collections import defaultdict
+import string
 import numpy as np
 import pickle
 
@@ -10,7 +10,7 @@ DIR_PATH = './assets'
 
 answer_list = list()
 guess_list = list()
-letter_freq = list(defaultdict(int) for _ in range(5))
+letter_freq = list({ c: 0 for c in string.ascii_lowercase } for _ in range(5))
 
 def preprocess(debug=False):
     with open(os.path.join(DIR_PATH, 'wordle-allowed-guesses.txt'), 'r', encoding='utf-8') as file:
@@ -30,6 +30,8 @@ def preprocess(debug=False):
     if debug:
         for word in answer_list:
             print(word)
+        for (c, i) in letter_freq[1].items():
+            print(f'{c}: {i}')
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
