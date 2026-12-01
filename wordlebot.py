@@ -29,13 +29,14 @@ def load_pickle():
         preprocess(verbose=True)
     with open(os.path.join(DIR_PATH, 'wordle-data.plk'), 'rb') as file:
         print('loading .plk file')
-        data = pickle.load(file)
-        answer_list = data['answer_list']
-        guess_list = data['guess_list']
-        letter_freq = data['letter_freq']
+        return pickle.load(file)
 
-    #for word in answer_list: print(word)
-
+def load_stats(answer_list, guess_list, letter_freq):
+    n = len(answer_list)
+    letters = string.ascii_lowercase
+    for i, pos in enumerate(letter_freq, 1):
+        print(f'letter freq for position {i} out of {n} answers:')
+        print(', '.join(f'{k}: {v}' for k, v in pos.items()))
 
 def choose_word():
     """
@@ -57,4 +58,10 @@ def filter_words(guess_info):
     pass
 
 if __name__ == '__main__':
-    load_pickle()
+    data = load_pickle()
+
+    answer_list = data['answer_list']
+    guess_list = data['guess_list']
+    letter_freq = data['letter_freq']
+
+    load_stats(answer_list, guess_list, letter_freq)
