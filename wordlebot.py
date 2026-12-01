@@ -10,7 +10,7 @@ import pickle
 
 from preprocessing import preprocess
 
-DIR_PATH = './assets/'
+DIR_PATH = '.\\assets'
 
 def normalize(df):
     for i in range(1, 6):
@@ -27,7 +27,7 @@ def load_pickle():
         return pickle.load(file)
 
 def load_stats(answer_list, guess_list, freq_df):
-    normalize(df)
+    normalize(freq_df)
 
 def choose_word(answer_list, guess_list, freq_df):
     """
@@ -51,12 +51,12 @@ def filter_words(guess_info):
 if __name__ == '__main__':
     data = load_pickle()
 
-    answer_list = data['answer_list']
-    guess_list = data['guess_list']
-    df = data['freq_data']
+    answer_df = data['answer_df']
+    guess_df = data['guess_df']
+    freq_df = data['freq_df']
 
-    load_stats(answer_list, guess_list, df)
+    load_stats(answer_df, guess_df, freq_df)
 
-    print(df)
+    print(freq_df)
 
     #load_stats(answer_list, guess_list, letter_freq)
