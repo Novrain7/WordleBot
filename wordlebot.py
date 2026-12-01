@@ -12,11 +12,6 @@ from preprocessing import preprocess
 
 DIR_PATH = './assets/'
 
-answer_list = None
-guess_list = None
-letter_freq = None
-past_guesses = None
-
 def normalize(df):
     for i in range(1, 6):
         avg = df[f'pos{i}'].mean()
@@ -31,14 +26,10 @@ def load_pickle():
         print('loading .plk file')
         return pickle.load(file)
 
-def load_stats(answer_list, guess_list, letter_freq):
-    n = len(answer_list)
-    letters = string.ascii_lowercase
-    for i, pos in enumerate(letter_freq, 1):
-        print(f'letter freq for position {i} out of {n} answers:')
-        print(', '.join(f'{k}: {v}' for k, v in pos.items()))
+def load_stats(answer_list, guess_list, freq_df):
+    normalize(df)
 
-def choose_word():
+def choose_word(answer_list, guess_list, freq_df):
     """
     Analyzes the letter frequency data and calculates the most information
     removing guess
@@ -62,6 +53,10 @@ if __name__ == '__main__':
 
     answer_list = data['answer_list']
     guess_list = data['guess_list']
-    letter_freq = data['letter_freq']
+    df = data['freq_data']
 
-    load_stats(answer_list, guess_list, letter_freq)
+    load_stats(answer_list, guess_list, df)
+
+    print(df)
+
+    #load_stats(answer_list, guess_list, letter_freq)
