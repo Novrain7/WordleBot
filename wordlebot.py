@@ -5,6 +5,7 @@ import argparse
 import string
 from collections import defaultdict
 import numpy as np
+import pandas as pd
 import pickle
 
 from preprocessing import preprocess
@@ -16,11 +17,16 @@ guess_list = None
 letter_freq = None
 past_guesses = None
 
+def normalize(df):
+    for i in range(1, 6):
+        avg = df[f'pos{i}'].mean()
+        df[f'pos{i}_norm'] = abs(df[f'pos{i}'] - avg) / avg
+
 def load_pickle():
     path = os.path.join(DIR_PATH, 'wordle-data.plk')
     if not os.path.exists(path):
         print('.plk file not found, running preprocessing')
-        preprocess()
+        preprocess(verbose=True)
     with open(os.path.join(DIR_PATH, 'wordle-data.plk'), 'rb') as file:
         print('loading .plk file')
         data = pickle.load(file)
