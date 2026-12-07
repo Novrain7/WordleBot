@@ -14,8 +14,7 @@ DIR_PATH = '.\\assets'
 
 def normalize(df):
     for i in range(1, 6):
-        avg = df[f'pos{i}'].mean()
-        df[f'pos{i}_norm'] = abs(df[f'pos{i}'] - avg) / avg
+        df[f'pos{i}_norm'] = df[f'pos{i}'] / df[f'pos{i}'].sum()
 
 def load_pickle():
     path = os.path.join(DIR_PATH, 'wordle-data.plk')
@@ -26,15 +25,66 @@ def load_pickle():
         print('loading .plk file')
         return pickle.load(file)
 
-def load_stats(answer_list, guess_list, freq_df):
-    normalize(freq_df)
+def score_df(word, freq):
+    word['score'] = word['word'].apply(
+        lambda row: sum(
+            freq.loc[freq['letter'] == c, f'pos{i}_norm'].iloc[0]
+            for i, c in enumerate(row, 1)
+        )
+    )
 
-def choose_word(answer_list, guess_list, freq_df):
+def shannon_entropy(answer_df, guess_df, word):
+
+    answer_df['pattern'] = answer_df['word'].apply(score_word, args=(word,))
+
+    count = defaultdict(int)
+    for pattern in answer_df['pattern']: count[pattern] += 1
+
+    n = float(len(answer_df))
+    bits = 0.0
+
+    for k, e in count.items():
+        print(k, e, e/n)
+        bits -= (e / n) * np.log2(e / n)
+
+    return bits
+
+def score_word(a, b):
+    pattern = ['-'] * len(a)
+    count = defaultdict(int)
+    for c in b: count[c] += 1
+    for i in range(len(a)):
+        if a[i] == b[i]:
+            count[b[i]] -= 1
+            pattern[i] = 'g'
+    for i in range(len(a)):
+        if pattern[i] == '-' and count[a[i]] > 0:
+            count[a[i]] -= 1
+            pattern[i] = 'y'
+    return ''.join(pattern)
+
+def choose_word(answer_df : pd.DataFrame, guess_df, freq_df):
     """
     Analyzes the letter frequency data and calculates the most information
     removing guess
     """
-    pass
+
+    '''normalize(freq_df)
+    score_df(answer_df, freq_df)
+    score_df(guess_df, freq_df)
+
+    answer_df.sort_values(by='score', ascending=False, inplace=True, ignore_index=True)
+    guess_df.sort_values(by='score', ascending=False, inplace=True, ignore_index=True)
+
+    print(answer_df.head())
+    print(guess_df.head())
+    print(guess_df[guess_df['word'] == 'oater'])'''
+
+    word = 'slate'
+
+    #answer_df['pattern'] = answer_df['word'].apply(score_word, args=(word,))
+    print(shannon_entropy(answer_df, guess_df, word))
+
 
 def check_guess():
     """
@@ -55,8 +105,4 @@ if __name__ == '__main__':
     guess_df = data['guess_df']
     freq_df = data['freq_df']
 
-    load_stats(answer_df, guess_df, freq_df)
-
-    print(freq_df)
-
-    #load_stats(answer_list, guess_list, letter_freq)
+    choose_word(answer_df, guess_df, freq_df)

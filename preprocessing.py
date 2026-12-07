@@ -42,7 +42,7 @@ def preprocess(debug=False, verbose=False):
         
     if debug:
         print(freq_df)
-        print(answer_df)
+        print(len(answer_df))
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
