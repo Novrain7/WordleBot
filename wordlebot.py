@@ -2,13 +2,14 @@ import os
 import sys
 import argparse
 
-import string
-from collections import defaultdict
 import numpy as np
 import pandas as pd
 import pickle
+import string
 
-from preprocessing import preprocess
+from collections import defaultdict
+
+from preprocessing import preprocess, score_word, shannon_entropy
 
 DIR_PATH = '.\\assets'
 
@@ -33,36 +34,6 @@ def score_df(word, freq):
         )
     )
 
-def shannon_entropy(answer_df, guess_df, word):
-
-    answer_df['pattern'] = answer_df['word'].apply(score_word, args=(word,))
-
-    count = defaultdict(int)
-    for pattern in answer_df['pattern']: count[pattern] += 1
-
-    n = float(len(answer_df))
-    bits = 0.0
-
-    for k, e in count.items():
-        print(k, e, e/n)
-        bits -= (e / n) * np.log2(e / n)
-
-    return bits
-
-def score_word(a, b):
-    pattern = ['-'] * len(a)
-    count = defaultdict(int)
-    for c in b: count[c] += 1
-    for i in range(len(a)):
-        if a[i] == b[i]:
-            count[b[i]] -= 1
-            pattern[i] = 'g'
-    for i in range(len(a)):
-        if pattern[i] == '-' and count[a[i]] > 0:
-            count[a[i]] -= 1
-            pattern[i] = 'y'
-    return ''.join(pattern)
-
 def choose_word(answer_df : pd.DataFrame, guess_df, freq_df):
     """
     Analyzes the letter frequency data and calculates the most information
@@ -83,7 +54,7 @@ def choose_word(answer_df : pd.DataFrame, guess_df, freq_df):
     word = 'slate'
 
     #answer_df['pattern'] = answer_df['word'].apply(score_word, args=(word,))
-    print(shannon_entropy(answer_df, guess_df, word))
+    print(shannon_entropy(word, answer_df['word']))
 
 
 def check_guess():
