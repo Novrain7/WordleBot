@@ -17,20 +17,20 @@ tqdm.pandas(desc='processing rows')
 
 def score_word(a: str, b: str) -> str:
     '''
-    Encodes the wordle result given guess word a against answer word b.
+    Encodes the wordle result given guess word b against answer word a.
     As per wordle convention, exact matches are assigned green, remaining duplicates 
     and non exact matches are given yellow, extra duplicates and nonmatches are 
     given grey.
     '''
-    pattern = ['-'] * len(a)
+    pattern = ['-'] * len(b)
     count = defaultdict(int)
-    for c in b: count[c] += 1
-    for i in range(len(a)):
-        if a[i] == b[i]:
-            count[b[i]] -= 1
+    for c in a: count[c] += 1
+    for i in range(len(b)):
+        if b[i] == a[i]:
+            count[a] -= 1
             pattern[i] = 'g'
-    for i in range(len(a)):
-        if pattern[i] == '-' and count[a[i]] > 0:
+    for i in range(len(b)):
+        if pattern[i] == '-' and count[b[i]] > 0:
             count[a[i]] -= 1
             pattern[i] = 'y'
     return ''.join(pattern)
@@ -41,7 +41,7 @@ def shannon_entropy(word: str, answers: Iterable[str]) -> float:
     Calculates the Shannon entropy of a guessed word againt a list of word answers,
     making use of wordle scoring for encoding
     '''
-    encoding = [ score_word(word, answer) for answer in answers ]
+    encoding = [ score_word(answer, word) for answer in answers ]
     count = defaultdict(int)
     for pattern in encoding: count[pattern] += 1
 
@@ -53,6 +53,10 @@ def shannon_entropy(word: str, answers: Iterable[str]) -> float:
         bits -= (e / n) * np.log2(e / n)
 
     return bits
+
+def apply_shannon_df(word_df: pd.DataFrame, answer_df: pd.DataFrame) -> pd.DataFrame:
+    word_df['entropy'] = word_df['word'].progress_apply(shannon_entropy, args=(answer_df['word'].tolist(), ))
+    return word_df.sort_values(by='entropy', ascending=False, ignore_index=True)
 
 
 def preprocess(debug: bool = False, verbose: bool = False) -> None:
@@ -92,8 +96,7 @@ def preprocess(debug: bool = False, verbose: bool = False) -> None:
     entropy_df = pd.concat([answer_df, guess_df], ignore_index=True)
     entropy_df['is_answer'] = entropy_df['word'].isin(answer_df['word'])
 
-    entropy_df['entropy'] = entropy_df['word'].progress_apply(shannon_entropy, args=(answer_df['word'].tolist(), ))
-    entropy_df.sort_values(by='entropy', ascending=False, inplace=True, ignore_index=True)
+    entropy_df = apply_shannon_df(entropy_df, answer_df)
 
     # saving data to pickle
     pickle_path = os.path.join(DIR_PATH, 'wordle-data.plk')
