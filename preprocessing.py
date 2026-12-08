@@ -9,12 +9,13 @@ from tqdm import tqdm
 import string
 
 from collections import defaultdict
+from collections.abc import Iterable
 
 DIR_PATH = '.\\assets'
 
 tqdm.pandas(desc='processing rows')
 
-def score_word(a, b):
+def score_word(a: str, b: str) -> str:
     '''
     Encodes the wordle result given guess word a against answer word b.
     As per wordle convention, exact matches are assigned green, remaining duplicates 
@@ -34,7 +35,8 @@ def score_word(a, b):
             pattern[i] = 'y'
     return ''.join(pattern)
 
-def shannon_entropy(word, answers):
+
+def shannon_entropy(word: str, answers: Iterable[str]) -> float:
     '''
     Calculates the Shannon entropy of a guessed word againt a list of word answers,
     making use of wordle scoring for encoding
@@ -52,7 +54,16 @@ def shannon_entropy(word, answers):
 
     return bits
 
-def preprocess(debug=False, verbose=False):
+
+def preprocess(debug: bool = False, verbose: bool = False) -> None:
+    '''
+    preprocesses wordle word data into four dataframes and stores them in a local .plk file
+    answer_df stores a list of all possible wordle answers
+    guess_df stores a list of all possible wordle guesses excluding answers
+    freq_df stores a letter position frequency analysis
+    entropy_df stores the calculated Shannon entropy information gain of every word in both 
+        guess and answer datasets using their wordle scoring for encoding
+    '''
     answer_df = None
     guess_df = None
 
@@ -62,6 +73,7 @@ def preprocess(debug=False, verbose=False):
     guess_path = os.path.join(DIR_PATH, 'wordle-allowed-guesses.txt')
     answer_path = os.path.join(DIR_PATH, 'wordle-answers-alphabetical.txt')
 
+    # reading in dataset .txt files
     with open(guess_path, 'r', encoding='utf-8') as file:
         if verbose: print(f'reading guess list at {guess_path}')
         guess_df = pd.DataFrame([line.strip() for line in file], columns=['word'])
@@ -76,12 +88,14 @@ def preprocess(debug=False, verbose=False):
                 freq_df.loc[freq_df['letter'] == char, f'pos{i}'] += 1
         answer_df = pd.DataFrame(answers, columns=['word'])
 
+    # generates Shannon entropy bits
     entropy_df = pd.concat([answer_df, guess_df], ignore_index=True)
     entropy_df['is_answer'] = entropy_df['word'].isin(answer_df['word'])
 
     entropy_df['entropy'] = entropy_df['word'].progress_apply(shannon_entropy, args=(answer_df['word'].tolist(), ))
     entropy_df.sort_values(by='entropy', ascending=False, inplace=True, ignore_index=True)
 
+    # saving data to pickle
     pickle_path = os.path.join(DIR_PATH, 'wordle-data.plk')
 
     with open(pickle_path, 'wb') as file:

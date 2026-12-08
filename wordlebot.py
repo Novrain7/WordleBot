@@ -13,11 +13,11 @@ from preprocessing import preprocess, score_word, shannon_entropy
 
 DIR_PATH = '.\\assets'
 
-def normalize(df):
+def normalize(df: pd.DataFrame) -> None:
     for i in range(1, 6):
         df[f'pos{i}_norm'] = df[f'pos{i}'] / df[f'pos{i}'].sum()
 
-def load_pickle():
+def load_pickle() -> dict:
     path = os.path.join(DIR_PATH, 'wordle-data.plk')
     if not os.path.exists(path):
         print('.plk file not found, running preprocessing')
@@ -34,27 +34,8 @@ def score_df(word, freq):
         )
     )
 
-def choose_word(answer_df : pd.DataFrame, guess_df, freq_df):
-    """
-    Analyzes the letter frequency data and calculates the most information
-    removing guess
-    """
-
-    '''normalize(freq_df)
-    score_df(answer_df, freq_df)
-    score_df(guess_df, freq_df)
-
-    answer_df.sort_values(by='score', ascending=False, inplace=True, ignore_index=True)
-    guess_df.sort_values(by='score', ascending=False, inplace=True, ignore_index=True)
-
-    print(answer_df.head())
-    print(guess_df.head())
-    print(guess_df[guess_df['word'] == 'oater'])'''
-
-    word = 'slate'
-
-    #answer_df['pattern'] = answer_df['word'].apply(score_word, args=(word,))
-    print(shannon_entropy(word, answer_df['word']))
+def choose_word(answer_df : pd.DataFrame, guess_df : pd.DataFrame, freq_df : pd.DataFrame, entropy_df : pd.DataFrame):
+    pass
 
 
 def check_guess():
@@ -63,7 +44,7 @@ def check_guess():
     """
     pass
 
-def filter_words(guess_info):
+def filter_words(guess: str, guess_pattern: str):
     """
     
     """
@@ -75,5 +56,6 @@ if __name__ == '__main__':
     answer_df = data['answer_df']
     guess_df = data['guess_df']
     freq_df = data['freq_df']
+    entropy_df = data['entropy_df']
 
-    choose_word(answer_df, guess_df, freq_df)
+    choose_word(answer_df, guess_df, freq_df, entropy_df)
