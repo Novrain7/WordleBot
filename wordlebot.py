@@ -2,22 +2,22 @@ import os
 import sys
 import argparse
 
-import string
-from collections import defaultdict
 import numpy as np
 import pandas as pd
 import pickle
+import string
 
-from preprocessing import preprocess
+from collections import defaultdict
+
+from preprocessing import preprocess, score_word, shannon_entropy
 
 DIR_PATH = '.\\assets'
 
-def normalize(df):
+def normalize(df: pd.DataFrame) -> None:
     for i in range(1, 6):
-        avg = df[f'pos{i}'].mean()
-        df[f'pos{i}_norm'] = abs(df[f'pos{i}'] - avg) / avg
+        df[f'pos{i}_norm'] = df[f'pos{i}'] / df[f'pos{i}'].sum()
 
-def load_pickle():
+def load_pickle() -> dict:
     path = os.path.join(DIR_PATH, 'wordle-data.plk')
     if not os.path.exists(path):
         print('.plk file not found, running preprocessing')
@@ -26,15 +26,17 @@ def load_pickle():
         print('loading .plk file')
         return pickle.load(file)
 
-def load_stats(answer_list, guess_list, freq_df):
-    normalize(freq_df)
+def score_df(word, freq):
+    word['score'] = word['word'].apply(
+        lambda row: sum(
+            freq.loc[freq['letter'] == c, f'pos{i}_norm'].iloc[0]
+            for i, c in enumerate(row, 1)
+        )
+    )
 
-def choose_word(answer_list, guess_list, freq_df):
-    """
-    Analyzes the letter frequency data and calculates the most information
-    removing guess
-    """
+def choose_word(answer_df : pd.DataFrame, guess_df : pd.DataFrame, freq_df : pd.DataFrame, entropy_df : pd.DataFrame):
     pass
+
 
 def check_guess():
     """
@@ -42,7 +44,7 @@ def check_guess():
     """
     pass
 
-def filter_words(guess_info):
+def filter_words(guess: str, guess_pattern: str):
     """
     
     """
@@ -54,9 +56,6 @@ if __name__ == '__main__':
     answer_df = data['answer_df']
     guess_df = data['guess_df']
     freq_df = data['freq_df']
+    entropy_df = data['entropy_df']
 
-    load_stats(answer_df, guess_df, freq_df)
-
-    print(freq_df)
-
-    #load_stats(answer_list, guess_list, letter_freq)
+    choose_word(answer_df, guess_df, freq_df, entropy_df)
