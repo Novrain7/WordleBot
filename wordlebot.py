@@ -34,32 +34,23 @@ def score_df(word: pd.DataFrame, freq: pd.DataFrame) -> None:
         )
     )
 
-def choose_word(answer_df: pd.DataFrame, entropy_df: pd.DataFrame) -> None:
-
-    pass
-
 def query_word(word: str, entropy_df: pd.DataFrame) -> float:
     entry = entropy_df[entropy_df['word'] == word]
     if len(entry) == 0: return -1
     else: return entry['entropy'].iloc[0]
-
-def check_guess():
-    """
-    Handles guess checking, returns a tuple of letters 
-    """
-    pass
 
 def filter_words(guess: str, guess_pattern: str, word_df: pd.DataFrame) -> pd.DataFrame:
     """
     
     """
     mask = word_df['word'].apply(score_word, args=(guess, )) == guess_pattern
-    return word_df[mask]
+    return word_df[mask].copy()
 
 def display_word_df(word_df: pd.DataFrame, rows: int = 10) -> None:
     mask = word_df['is_answer'] == True
     combined = pd.concat([word_df[mask].reset_index(drop=True), word_df[~mask].reset_index(drop=True)], axis=1)
     print(combined.head(rows))
+    print(f'{len(word_df[mask])} answers possible')
 
 
 data = load_pickle()
@@ -91,7 +82,7 @@ while True:
             case 'guess':
                 word, pattern = inputs[1], inputs[2]
                 word_df = filter_words(word, pattern, word_df)
-                apply_shannon_df(word_df, answer_df)
+                word_df = apply_shannon_df(word_df, word_df[word_df['is_answer']])
                 break
             case 'query':
                 query = inputs[1]
@@ -105,7 +96,8 @@ while True:
                 continue
 
     if stop: break
-    elif len(word_df) >= 1: continue
+    elif len(word_df) > 1: continue
+    elif len(word_df) == 1: break
     else:
         print('ERROR')
         break

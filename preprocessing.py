@@ -27,11 +27,11 @@ def score_word(a: str, b: str) -> str:
     for c in a: count[c] += 1
     for i in range(len(b)):
         if b[i] == a[i]:
-            count[a] -= 1
+            count[b[i]] -= 1
             pattern[i] = 'g'
     for i in range(len(b)):
         if pattern[i] == '-' and count[b[i]] > 0:
-            count[a[i]] -= 1
+            count[b[i]] -= 1
             pattern[i] = 'y'
     return ''.join(pattern)
 
