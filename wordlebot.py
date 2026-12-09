@@ -79,17 +79,17 @@ while True:
         ).split(' ')
 
         match inputs[0]:
-            case 'guess':
+            case 'guess' | 'g':
                 word, pattern = inputs[1], inputs[2]
                 word_df = filter_words(word, pattern, word_df)
                 word_df = apply_shannon_df(word_df, word_df[word_df['is_answer']])
                 break
-            case 'query':
+            case 'query' | 'q':
                 query = inputs[1]
                 bits = query_word(query, word_df)
                 print(f'***QUERIED {query}, bits: {bits}')
                 continue
-            case 'stop':
+            case 'stop' | 's':
                 stop = True
                 break
             case _:
